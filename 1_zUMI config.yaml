@@ -1,0 +1,66 @@
+# In some cases, sequencing providers will only provide already demultiplexed fastq files. Since zUMIs requires the cell identity to be encoded in one of the fastq files, already demultiplexed files can be incompatible. In zUMIs we provide a way to recombine fastq files and generate an arbitrary index sequence. 
+# USe Rscript zUMIs/misc/merge_demultiplexed_fastq.R --dir /path/to/individual_fastqs
+
+project: Smartseq3    # change to your own project name
+sequence_files:
+  file1:
+    name:             # path to the read1
+    base_definition:
+      - cDNA(23-150)
+      - UMI(12-19)    # position of UMI
+    find_pattern: ATTGCGCAATG
+  file2:
+    name:             # path to the read2
+    base_definition:
+      - cDNA(1-150)
+  file3:
+    name:             # path to the barcode file
+    base_definition:
+      - BC(1-8)       # barcode position
+
+reference:
+  STAR_index:         # path to STAR genome index
+  GTF_file:           # path to your gtf file
+  exon_extension: no
+  extension_length: 0
+  scaffold_length_min: 0
+  additional_STAR_params:   #If want to use star-two pass it better to add "--alignSJoverhangMin,8" "--alignSJDBoverhangMin,1"
+  additional_files:   # path to the ERCC file 
+out_dir:              # path to the out put
+num_threads: 28       # depend on the server
+mem_limit: 400        # depend on the server
+filter_cutoffs:       # filter threshold
+BC_filter:
+    num_bases: 3
+    phred: 20
+UMI_filter:
+    num_bases: 3
+    phred: 20
+barcodes:
+  barcode_num: null
+  barcode_file:       # barcode white list (which barcode match to which sample)
+  barcode_sharing: null
+  automatic: no
+  BarcodeBinning: 1   # Hamming distance binning of close cell barcode sequences.
+  nReadsperCell: 100  # Keep only the cell barcodes with atleast n number of reads.
+  demultiplex: no     # if want to demultiplex reads to the different sample
+counting_opts:
+  introns: yes
+  intronProb: no
+  downsampling: 0
+  strand: 0           # Is the library stranded? 0 = unstranded, 1 = positively stranded, 2 = negatively stranded
+  Ham_Dist: 1         # Hamming distance collapsing of UMI sequences.
+  velocyto: no        # Would you like velocyto to do counting of intron-exon spanning reads
+  primaryHit: yes
+  multi_overlap: no   # Do you want to assign reads overlapping to multiple features?
+  fraction_overlap: 0
+  twoPass: yes        # STAR two pass mapping
+make_stats: yes
+which_Stage: Filtering   # #Start zUMIs from stage. Possible TEXT(Filtering, Mapping, Counting, Summarising). Default: Filtering.
+
+samtools_exec: samtools
+pigz_exec: pigz
+STAR_exec: STAR
+Rscript_exec: Rscript
+zUMIs_directory:       # the path of zUMIs dirextory
+read_layout: PE
